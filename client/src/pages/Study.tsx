@@ -36,22 +36,36 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
   useEffect(() => {
     if (!book) return;
 
+    const abortController = new AbortController();
+    let isCurrent = true;
+
     const loadChapter = async () => {
       setIsLoading(true);
       setError(null);
       
       try {
-        const data = await bibleService.fetchChapter(book.name, chapter);
-        setChapterData(data);
+        const data = await bibleService.fetchChapter(book.name, chapter, abortController.signal);
+        if (isCurrent) {
+          setChapterData(data);
+        }
       } catch (err) {
-        setError(`Failed to load ${book.name} ${chapter}. Please try again.`);
-        console.error('Error loading chapter:', err);
+        if (isCurrent && err instanceof Error && err.name !== 'AbortError') {
+          setError(`Failed to load ${book.name} ${chapter}. Please try again.`);
+          console.error('Error loading chapter:', err);
+        }
       } finally {
-        setIsLoading(false);
+        if (isCurrent) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadChapter();
+
+    return () => {
+      isCurrent = false;
+      abortController.abort();
+    };
   }, [book, chapter]);
 
   if (!book || isNaN(chapter) || chapter < 1 || chapter > book.chapters) {
@@ -78,15 +92,28 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
     );
   }
 
-  if (error || !chapterData) {
+  const handleRetry = () => {
+    if (book) {
+      setError(null);
+      setIsLoading(true);
+      // Trigger the useEffect to retry loading
+      setCurrentChapter(chapter + 1);
+      setTimeout(() => setCurrentChapter(chapter), 0);
+    }
+  };
+
+  if (error || (!chapterData && !isLoading)) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-semibold mb-2">Error Loading Chapter</h1>
           <p className="text-muted-foreground mb-4">{error || 'Chapter content not found'}</p>
           <div className="space-x-2">
-            <Button onClick={() => window.location.reload()}>
+            <Button onClick={handleRetry}>
               Try Again
+            </Button>
+            <Button variant="outline" onClick={() => setLocation(`/book/${book?.name}`)}>
+              Back to Chapters
             </Button>
             <Button variant="outline" onClick={() => setLocation('/')}>
               Return Home

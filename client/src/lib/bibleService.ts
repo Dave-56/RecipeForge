@@ -100,7 +100,12 @@ export class BibleService {
     return BOOK_NAME_MAP[book] || book.toLowerCase();
   }
 
-  async fetchChapter(book: string, chapter: number): Promise<Chapter> {
+  async fetchChapter(book: string, chapter: number, signal?: AbortSignal): Promise<Chapter> {
+    // Input validation
+    if (!book || chapter < 1) {
+      throw new Error('Invalid book or chapter number');
+    }
+
     const cacheKey = this.getCacheKey(book, chapter);
     
     // Check cache first
@@ -108,38 +113,68 @@ export class BibleService {
       return this.cache.get(cacheKey)!;
     }
 
-    try {
-      const apiBookName = this.getApiBookName(book);
-      const url = `${BIBLE_API_BASE}/${apiBookName}${chapter}?translation=kjv`;
-      
-      const response = await fetch(url);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to fetch ${book} ${chapter}: ${response.statusText}`);
+    // Retry logic
+    const maxAttempts = 2;
+    let lastError: Error | null = null;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const apiBookName = this.getApiBookName(book);
+        // Fix URL construction with proper spacing and encoding
+        const passage = `${apiBookName} ${chapter}`;
+        const url = `${BIBLE_API_BASE}/${encodeURIComponent(passage)}?translation=kjv`;
+        
+        const response = await fetch(url, { signal });
+        
+        if (!response.ok) {
+          // Don't retry for 4xx errors
+          if (response.status >= 400 && response.status < 500) {
+            throw new Error(`Chapter not found: ${book} ${chapter}`);
+          }
+          throw new Error(`Failed to fetch ${book} ${chapter}: ${response.statusText}`);
+        }
+
+        const data: BibleApiResponse = await response.json();
+        
+        // Transform API response to our Chapter format
+        const verses: Verse[] = data.verses.map(verse => ({
+          n: verse.verse,
+          text: verse.text.trim()
+        }));
+
+        const chapterData: Chapter = {
+          book,
+          chapter,
+          verses
+        };
+
+        // Cache the result (with basic bounds - keep last 50 chapters)
+        if (this.cache.size >= 50) {
+          const firstKey = this.cache.keys().next().value;
+          this.cache.delete(firstKey);
+        }
+        this.cache.set(cacheKey, chapterData);
+        
+        return chapterData;
+      } catch (error) {
+        lastError = error as Error;
+        
+        // Don't retry on abort or 4xx errors
+        if (error instanceof Error && 
+            (error.name === 'AbortError' || error.message.includes('Chapter not found'))) {
+          throw error;
+        }
+
+        // Exponential backoff for retries
+        if (attempt < maxAttempts) {
+          const delay = Math.min(1000 * Math.pow(2, attempt - 1), 3000);
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
       }
-
-      const data: BibleApiResponse = await response.json();
-      
-      // Transform API response to our Chapter format
-      const verses: Verse[] = data.verses.map(verse => ({
-        n: verse.verse,
-        text: verse.text.trim()
-      }));
-
-      const chapterData: Chapter = {
-        book,
-        chapter,
-        verses
-      };
-
-      // Cache the result
-      this.cache.set(cacheKey, chapterData);
-      
-      return chapterData;
-    } catch (error) {
-      console.error(`Error fetching ${book} ${chapter}:`, error);
-      throw error;
     }
+
+    console.error(`Error fetching ${book} ${chapter} after ${maxAttempts} attempts:`, lastError);
+    throw lastError || new Error(`Failed to fetch ${book} ${chapter}`);
   }
 
   async fetchVerses(book: string, chapter: number, startVerse: number, endVerse?: number): Promise<Verse[]> {
