@@ -1,6 +1,48 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Bible Study App Types
+// Database tables
+export const notes = pgTable("notes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  ref: text("ref").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const studySessions = pgTable("study_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ref: text("ref").notNull(),
+  book: text("book").notNull(),
+  chapter: integer("chapter").notNull(),
+  startVerse: integer("start_verse").notNull(),
+  endVerse: integer("end_verse").notNull(),
+  chatTurns: jsonb("chat_turns").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Insert schemas
+export const insertNoteSchema = createInsertSchema(notes).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertStudySessionSchema = createInsertSchema(studySessions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Types
+export type Note = typeof notes.$inferSelect;
+export type InsertNote = z.infer<typeof insertNoteSchema>;
+export type StudySession = typeof studySessions.$inferSelect;
+export type InsertStudySession = z.infer<typeof insertStudySessionSchema>;
+
+// Frontend types (kept for compatibility)
 export const verseSchema = z.object({
   n: z.number(),
   text: z.string(),
@@ -33,20 +75,11 @@ export const chatThreadSchema = z.object({
   turns: z.array(chatTurnSchema),
 });
 
-export const noteSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  ref: z.string(),
-  body: z.string(),
-  createdAt: z.number(),
-});
-
 export type Verse = z.infer<typeof verseSchema>;
 export type Chapter = z.infer<typeof chapterSchema>;
 export type ChatTurn = z.infer<typeof chatTurnSchema>;
 export type Selection = z.infer<typeof selectionSchema>;
 export type ChatThread = z.infer<typeof chatThreadSchema>;
-export type Note = z.infer<typeof noteSchema>;
 
 // Book list type
 export type Book = {

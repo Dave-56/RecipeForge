@@ -1,38 +1,60 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { notes, studySessions, type Note, type InsertNote, type StudySession, type InsertStudySession } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
-// modify the interface with any CRUD methods
-// you might need
-
+// Storage interface for Bible study app
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Notes
+  getNotes(): Promise<Note[]>;
+  createNote(note: InsertNote): Promise<Note>;
+  deleteNote(id: string): Promise<void>;
+  
+  // Study sessions
+  getStudySession(ref: string): Promise<StudySession | undefined>;
+  createStudySession(session: InsertStudySession): Promise<StudySession>;
+  updateStudySession(id: string, session: Partial<InsertStudySession>): Promise<StudySession>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  // Notes
+  async getNotes(): Promise<Note[]> {
+    return await db.select().from(notes).orderBy(desc(notes.createdAt));
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async createNote(insertNote: InsertNote): Promise<Note> {
+    const [note] = await db
+      .insert(notes)
+      .values(insertNote)
+      .returning();
+    return note;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async deleteNote(id: string): Promise<void> {
+    await db.delete(notes).where(eq(notes.id, id));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  // Study sessions
+  async getStudySession(ref: string): Promise<StudySession | undefined> {
+    const [session] = await db.select().from(studySessions).where(eq(studySessions.ref, ref));
+    return session || undefined;
+  }
+
+  async createStudySession(insertSession: InsertStudySession): Promise<StudySession> {
+    const [session] = await db
+      .insert(studySessions)
+      .values(insertSession)
+      .returning();
+    return session;
+  }
+
+  async updateStudySession(id: string, updateData: Partial<InsertStudySession>): Promise<StudySession> {
+    const [session] = await db
+      .update(studySessions)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(studySessions.id, id))
+      .returning();
+    return session;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
