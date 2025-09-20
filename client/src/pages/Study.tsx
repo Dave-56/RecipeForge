@@ -4,9 +4,11 @@ import { ArrowLeft, NotebookPen, Book, ChevronRight } from "lucide-react";
 import ScriptureViewer from "@/components/ScriptureViewer";
 import StudyPanel from "@/components/StudyPanel";
 import { useAppStore } from "@/lib/store";
-import { johnChapter3, books } from "@/lib/fixtures";
+import { books } from "@/lib/fixtures";
 import { cn } from "@/lib/utils";
 import { useLocation } from "wouter";
+import { bibleService } from "@/lib/bibleService";
+import { Chapter } from "@shared/schema";
 
 interface StudyProps {
   bookName: string;
@@ -16,6 +18,9 @@ interface StudyProps {
 export default function Study({ bookName, chapterNumber }: StudyProps) {
   const { studyPanelOpen, setStudyPanelOpen, setCurrentBook, setCurrentChapter } = useAppStore();
   const [, setLocation] = useLocation();
+  const [chapterData, setChapterData] = useState<Chapter | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const book = books.find(b => b.name.toLowerCase() === bookName.toLowerCase());
   const chapter = parseInt(chapterNumber);
@@ -27,6 +32,28 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
     }
   }, [book, chapter, setCurrentBook, setCurrentChapter]);
 
+  // Load chapter data from Bible API
+  useEffect(() => {
+    if (!book) return;
+
+    const loadChapter = async () => {
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        const data = await bibleService.fetchChapter(book.name, chapter);
+        setChapterData(data);
+      } catch (err) {
+        setError(`Failed to load ${book.name} ${chapter}. Please try again.`);
+        console.error('Error loading chapter:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadChapter();
+  }, [book, chapter]);
+
   if (!book || isNaN(chapter) || chapter < 1 || chapter > book.chapters) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -35,6 +62,36 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
           <Button onClick={() => setLocation('/')}>
             Return Home
           </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold mb-2">Loading {book.name} {chapter}...</h1>
+          <p className="text-muted-foreground">Fetching scripture content</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !chapterData) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold mb-2">Error Loading Chapter</h1>
+          <p className="text-muted-foreground mb-4">{error || 'Chapter content not found'}</p>
+          <div className="space-x-2">
+            <Button onClick={() => window.location.reload()}>
+              Try Again
+            </Button>
+            <Button variant="outline" onClick={() => setLocation('/')}>
+              Return Home
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -50,15 +107,6 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
 
   const handleCloseStudy = () => {
     setStudyPanelOpen(false);
-  };
-
-  // For the demo, only John 3 has full content. Other chapters show a coming soon message.
-  const chapterData = bookName.toLowerCase() === 'john' && chapter === 3 ? johnChapter3 : {
-    book: book.name,
-    chapter: chapter,
-    verses: [
-      { n: 1, text: `${book.name} ${chapter} content is coming soon. For now, you can explore the full study experience with John chapter 3.` },
-    ]
   };
 
   return (
