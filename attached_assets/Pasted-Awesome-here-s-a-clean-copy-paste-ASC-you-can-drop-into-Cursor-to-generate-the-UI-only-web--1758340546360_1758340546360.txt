@@ -1,0 +1,203 @@
+Awesome—here’s a clean, copy-paste **ASC** you can drop into Cursor to generate the **UI-only** web app (mock data, no backend). It’s opinionated, Notion-simple, and matches exactly what you asked for.
+
+---
+
+# ASC: AI Bible Study Partner (UI-First, Web App, Mock Data Only)
+
+## Goal
+
+Build a minimal, clean web UI (Notion-like) for reading scripture and launching a side chat that **auto-explains** the selected text, then supports follow-up Q\&A and a **Convert to Note** action (summarize the chat to a succinct note). **No backend** in this phase; use mock data and local state.
+
+## Constraints & Style
+
+* Design: **simple, quiet, startup-y**, Notion-like. Neutral palette, generous whitespace, no heavy chrome.
+* Typography: Sans for UI; optional serif for scripture body.
+* Dark mode optional but not required for MVP.
+* No cross-references, no historical notes, no commentaries—**only the selected text**.
+
+## Tech Stack (UI only)
+
+* Next.js (App Router) + TypeScript + React
+* Tailwind CSS + shadcn/ui (basic components only)
+* Local state (Zustand or React state) for now; no API calls
+* Mock data in `/fixtures` (JSON)
+
+## Core UX
+
+1. **Scripture Reader**: shows a single translation (mock KJV) by Book → Chapter. Verses are individually selectable (click).
+2. **Auto Study Panel**: clicking **any verse** opens a **right side panel** (chat). The selected verse(s) text is auto-copied into the first chat turn, and an **auto “Explain”** response begins immediately (simulated stream).
+3. **Follow-ups**: user can type follow-up questions in the chat.
+4. **Convert to Note**: a button in the chat panel summarizes the **entire current chat** into a concise note (mock summary). Save it to a **Notes drawer** and show a toast “Saved as note”.
+5. **Notes**: simple list of saved notes with title (auto-generated from ref) and timestamp; click to view note content.
+
+## Pages & Routes
+
+* `/` — Reader + (hidden) Study side panel.
+* `/notes` — Simple notes list & viewer (client-side only; read from local storage or in-memory mock).
+
+## Data (Mock)
+
+Create fixtures:
+
+* `/fixtures/books.json` → list of books & chapter counts.
+* `/fixtures/kjv_john_3.json` → `{ book: "John", chapter: 3, verses: [{n:1, text:"..."}] }` (include \~30–40 verses to demo).
+* (Optional) one or two more chapters to test navigation.
+
+Types:
+
+```ts
+type Verse = { n: number; text: string };
+type Chapter = { book: string; chapter: number; verses: Verse[] };
+type ChatTurn = { id: string; role: "user" | "assistant" | "system"; content: string; createdAt: number };
+type ChatThread = { id: string; ref: string; selectedVerses: { book: string; chapter: number; start: number; end: number }; turns: ChatTurn[] };
+type Note = { id: string; title: string; ref: string; body: string; createdAt: number };
+```
+
+## Component Spec
+
+### Layout
+
+* **TopBar**: app name (e.g., “Study”), translation dropdown (disabled for now), book/chapter picker, search (disabled for now).
+* **Main**: two columns
+
+  * **Left/Center**: ScriptureViewer
+  * **Right**: StudyPanel (hidden until a verse is clicked)
+
+### ScriptureViewer
+
+* Book + Chapter header.
+* Verses rendered as blocks with small verse numbers.
+* **Interactions**:
+
+  * Click a verse → toggles selection; if no panel open, **opens StudyPanel**.
+  * Shift+click → select a range (start..end).
+  * When selection exists, a subtle inline toolbar appears (top-right) with “Open Study” (also auto opens on first click).
+* Show the selected range as highlighted.
+
+### StudyPanel (Right Side)
+
+* Header: “Study”, current **Ref** (e.g., “John 3:16–18”), and actions:
+
+  * “Convert to Note”
+  * “Clear” (resets chat for this selection)
+  * “Close”
+* **Auto-Explain** behavior:
+
+  * When panel opens (or selection changes), immediately create a new **ChatThread** with a system/user seed turn (“Explain this passage”) and start a simulated assistant stream (setInterval appending tokens from a mock answer).
+* Chat turns list with simple bubbles:
+
+  * Assistant bubbles show a subtle “Explaining…” skeleton until the mock stream completes.
+* **Input** for follow-up question:
+
+  * Press Enter → append user turn, simulate assistant reply after 400–700ms delay (use canned responses varying by length).
+* **Convert to Note**:
+
+  * Gathers last N assistant turns (e.g., 1–3), runs a **mock summarizer** (simple function: take first sentence + 3 bullets extracted via naive rules), then saves to notes store with title like: `“Summary — John 3:16–18”`.
+
+### Notes UI
+
+* `/notes` page:
+
+  * Left: notes list (title, ref, timestamp).
+  * Right: note viewer (title + body). Read-only for MVP.
+* Also accessible as a **Notes Drawer** on `/` (optional): click “Notes” in TopBar to open drawer.
+
+## State Management
+
+* Store: `useAppStore()` with slices:
+
+  * `currentBook`, `currentChapter`, `selection: {startVerse, endVerse} | null`
+  * `studyPanelOpen: boolean`
+  * `threads: Record<string, ChatThread>` (keyed by `threadId` = `${book}-${chapter}-${start}-${end}-${ts}`)
+  * `notes: Note[]`
+* Derive `currentThread` by latest for the active selection; if selection changes, **start a new thread** (don’t merge).
+
+## Visual Design Tokens
+
+* Spacing: base 4/8/12/16.
+* Radius: `rounded-xl` for cards/panels.
+* Shadows: subtle (`shadow-sm` / `shadow`).
+* Colors: neutral/stone/gray palette; accent on buttons only.
+* Fonts: Inter (UI), optional Literata/Georgia for scripture body.
+
+## Accessibility
+
+* Verse spans are buttons with `aria-pressed` when selected.
+* StudyPanel is an `aside` with focus trap when open.
+* Keyboard: arrow keys navigate verses; Enter selects; Esc closes StudyPanel.
+
+## Behavior Details (Mock)
+
+* **Auto streaming**: For the first assistant message after selection, simulate streaming by appending chunks of a canned explanation (store 3–4 variants and pick randomly).
+* **Ref formatting**: `John 3:16–18` (track selected start/end).
+* **Persistence**: Use `localStorage` to persist `notes` and last open chapter only (no user accounts).
+
+## File Structure (suggested)
+
+```
+/app
+  /page.tsx
+  /notes/page.tsx
+/components
+  TopBar.tsx
+  BookChapterPicker.tsx
+  ScriptureViewer.tsx
+  Verse.tsx
+  InlineSelectionToolbar.tsx
+  StudyPanel.tsx
+  ChatTurn.tsx
+  NotesList.tsx
+  NoteViewer.tsx
+/lib
+  fixtures.ts        // load JSON fixtures
+  ref.ts             // format refs, compute selection strings
+  mockAI.ts          // canned explain + Q&A + summarize, streaming simulator
+  store.ts           // Zustand or context store
+  types.ts
+/fixtures
+  books.json
+  kjv_john_3.json
+/styles
+  globals.css
+```
+
+## Interactions (Accept/Done Criteria)
+
+* [ ] Clicking any verse opens the StudyPanel automatically and starts an **auto assistant explanation** (mock streamed).
+* [ ] Shift+click selects a contiguous range; StudyPanel header shows the correct ref.
+* [ ] User can send a follow-up; assistant replies with a mock delay.
+* [ ] “Convert to Note” creates a succinct summary (title + short body) and shows a success toast.
+* [ ] Notes list renders saved notes; selecting a note shows its content.
+* [ ] All data comes from fixtures/local state; no network calls required.
+* [ ] UI is responsive and visually minimalist; no visual clutter.
+* [ ] No cross-links, no dictionaries, no historical notes—only the selected text.
+
+## Copy (placeholder)
+
+* Empty state (StudyPanel): “Select a verse to start a study.”
+* Streaming: “Explaining…”
+* Convert to note toast: “Saved as note.”
+* Notes empty: “No notes yet.”
+
+## Out of Scope (this phase)
+
+* Multiple translations, auth, server/APIs, embeddings, real LLM, offline caching, import/export.
+
+## How to Run (dev)
+
+* `pnpm create next-app` (TypeScript) or use existing template.
+* Add Tailwind + shadcn/ui.
+* Place fixtures and components per structure.
+* `pnpm dev` → open `/`.
+
+---
+
+### Mock Functions (behavior hints, not full code)
+
+* `mockExplain(ref, text): string[]` → returns an array of short string chunks to stream.
+* `mockAnswer(question, context): string` → returns a 4–8 sentence answer.
+* `mockSummarize(thread): { title, body }` → first sentence + 3 bullets heuristic.
+
+---
+
+If you want, I can follow up with a minimal **starter repo skeleton** (files scaffolded and ready to run) so Cursor can fill in component bodies with your preferred patterns.
