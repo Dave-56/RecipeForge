@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, NotebookPen, Book, ChevronRight } from "lucide-react";
+import { ArrowLeft, Book, ChevronRight } from "lucide-react";
 import ScriptureViewer from "@/components/ScriptureViewer";
 import StudyPanel from "@/components/StudyPanel";
 import { useAppStore } from "@/lib/store";
@@ -124,9 +124,6 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
     );
   }
 
-  const handleNotesClick = () => {
-    setLocation('/notes');
-  };
 
   const handleBackToChapters = () => {
     setLocation(`/book/${book.name}`);
@@ -137,8 +134,8 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-background">
-      <header className="flex items-center justify-between p-4 border-b">
+    <div className="h-full flex flex-col bg-background">
+      <div className="border-b px-4 py-3">
         <div className="flex items-center gap-3">
           <Button 
             variant="ghost" 
@@ -156,19 +153,13 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
             <ChevronRight className="h-3 w-3" />
             <span className="font-medium text-foreground">Chapter {chapter}</span>
           </div>
+          
+          <div className="ml-auto text-right">
+            <p className="text-sm font-medium text-foreground">Study Mode</p>
+            <p className="text-xs text-muted-foreground">Focus on scripture</p>
+          </div>
         </div>
-
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          onClick={handleNotesClick}
-          data-testid="button-notes"
-          className="flex items-center gap-2"
-        >
-          <NotebookPen className="h-4 w-4" />
-          Notes
-        </Button>
-      </header>
+      </div>
       
       <div className="flex-1 flex overflow-hidden">
         {/* Scripture Viewer */}

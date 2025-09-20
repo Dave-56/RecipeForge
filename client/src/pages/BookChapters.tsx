@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, NotebookPen } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import ChapterGrid from "@/components/ChapterGrid";
 import { books } from "@/lib/fixtures";
 import { useLocation } from "wouter";
@@ -34,49 +34,33 @@ export default function BookChapters({ bookName }: BookChaptersProps) {
     setLocation('/');
   };
 
-  const handleNotesClick = () => {
-    setLocation('/notes');
-  };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex items-center justify-between p-6 border-b">
-        <div className="flex items-center gap-4">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            onClick={handleBackHome}
-            data-testid="button-back-home"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Books
-          </Button>
-          <div>
-            <h1 className="text-2xl font-semibold">{book.name}</h1>
-            <p className="text-sm text-muted-foreground">
-              {book.chapters} {book.chapters === 1 ? 'chapter' : 'chapters'}
-            </p>
-          </div>
-        </div>
-
-        <Button 
-          variant="ghost" 
-          onClick={handleNotesClick}
-          data-testid="button-notes"
-          className="flex items-center gap-2"
-        >
-          <NotebookPen className="h-4 w-4" />
-          Notes
-        </Button>
-      </header>
-
-      <main className="p-6">
+    <div className="h-full overflow-y-auto bg-background">
+      <div className="p-6">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold mb-2">Select a Chapter</h2>
-            <p className="text-muted-foreground">
-              Choose a chapter from {book.name} to begin studying
-            </p>
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleBackHome}
+                data-testid="button-back-home"
+              >
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                All Books
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{book.name}</h1>
+                <p className="text-sm text-muted-foreground">
+                  {book.chapters} {book.chapters === 1 ? 'chapter' : 'chapters'} available
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-sm font-medium text-foreground">Ready to study?</p>
+              <p className="text-xs text-muted-foreground">Select a chapter to begin</p>
+            </div>
           </div>
           
           <ChapterGrid 
@@ -85,7 +69,7 @@ export default function BookChapters({ bookName }: BookChaptersProps) {
             onChapterSelect={handleChapterSelect}
           />
         </div>
-      </main>
+      </div>
     </div>
   );
 }

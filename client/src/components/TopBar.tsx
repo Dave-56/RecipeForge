@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Book, NotebookPen } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Book, Settings, LogOut, User, ChevronDown } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { books } from "@/lib/fixtures";
 
@@ -14,18 +16,32 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
   const selectedBook = books.find(book => book.name === currentBook);
   const chapters = selectedBook ? Array.from({ length: selectedBook.chapters }, (_, i) => i + 1) : [];
 
+  const handleSettings = () => {
+    // TODO: Implement settings functionality
+    console.log('Settings clicked');
+  };
+
+  const handleLogout = () => {
+    // TODO: Implement logout functionality
+    console.log('Logout clicked');
+  };
+
   return (
-    <header className="flex items-center justify-between p-4 border-b bg-background">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <Book className="h-5 w-5 text-primary" />
-          <h1 className="text-lg font-semibold">Study</h1>
+    <header className="flex items-center justify-between px-6 py-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex items-center gap-6">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary/80">
+            <Book className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <h1 className="text-xl font-bold tracking-tight">Scriptus</h1>
+          <div className="hidden sm:block w-px h-6 bg-border" />
+          <span className="hidden sm:inline text-sm text-muted-foreground font-medium">AI Study Platform</span>
         </div>
         
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Select value={currentBook} onValueChange={setCurrentBook}>
-            <SelectTrigger className="w-32" data-testid="select-book">
-              <SelectValue placeholder="Book" />
+            <SelectTrigger className="w-36 h-9" data-testid="select-book">
+              <SelectValue placeholder="Select Book" />
             </SelectTrigger>
             <SelectContent>
               {books.map((book) => (
@@ -37,13 +53,13 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
           </Select>
           
           <Select value={currentChapter.toString()} onValueChange={(value) => setCurrentChapter(parseInt(value))}>
-            <SelectTrigger className="w-20" data-testid="select-chapter">
+            <SelectTrigger className="w-24 h-9" data-testid="select-chapter">
               <SelectValue placeholder="Ch" />
             </SelectTrigger>
             <SelectContent>
               {chapters.map((chapter) => (
                 <SelectItem key={chapter} value={chapter.toString()}>
-                  {chapter}
+                  Ch {chapter}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -51,16 +67,47 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
         </div>
       </div>
 
-      <Button 
-        variant="ghost" 
-        size="sm" 
-        onClick={onNotesClick}
-        data-testid="button-notes"
-        className="flex items-center gap-2"
-      >
-        <NotebookPen className="h-4 w-4" />
-        Notes
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button 
+          variant="ghost" 
+          size="icon"
+          onClick={handleSettings}
+          data-testid="button-settings"
+          className="h-9 w-9"
+        >
+          <Settings className="h-4 w-4" />
+        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="ghost" 
+              className="h-9 px-3 gap-2 hover-elevate"
+              data-testid="button-user-menu"
+            >
+              <Avatar className="h-6 w-6">
+                <AvatarImage src="" alt="User" />
+                <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">
+                  U
+                </AvatarFallback>
+              </Avatar>
+              <span className="hidden sm:inline text-sm font-medium">User</span>
+              <ChevronDown className="h-3 w-3 opacity-50" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={handleSettings} data-testid="menu-settings">
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout} data-testid="menu-logout" className="text-destructive focus:text-destructive">
+              <LogOut className="h-4 w-4 mr-2" />
+              Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </header>
   );
 }
