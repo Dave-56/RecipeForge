@@ -16,6 +16,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/notes/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const note = await storage.getNote(id);
+      if (!note) {
+        res.status(404).json({ error: "Note not found" });
+        return;
+      }
+      res.json(note);
+    } catch (error) {
+      console.error("Error fetching note:", error);
+      res.status(500).json({ error: "Failed to fetch note" });
+    }
+  });
+
   app.post("/api/notes", async (req, res) => {
     try {
       const noteData = insertNoteSchema.parse(req.body);
@@ -27,6 +42,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         console.error("Error creating note:", error);
         res.status(500).json({ error: "Failed to create note" });
+      }
+    }
+  });
+
+  app.patch("/api/notes/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = insertNoteSchema.partial().parse(req.body);
+      const note = await storage.updateNote(id, updateData);
+      if (!note) {
+        res.status(404).json({ error: "Note not found" });
+        return;
+      }
+      res.json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: "Invalid note data", details: error.errors });
+      } else {
+        console.error("Error updating note:", error);
+        res.status(500).json({ error: "Failed to update note" });
       }
     }
   });
@@ -43,10 +78,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Study Sessions API
-  app.get("/api/study-sessions/:ref", async (req, res) => {
+  app.get("/api/study-sessions/by-ref/:ref", async (req, res) => {
     try {
       const { ref } = req.params;
-      const session = await storage.getStudySession(ref);
+      const session = await storage.getStudySessionByRef(ref);
+      if (!session) {
+        res.status(404).json({ error: "Study session not found" });
+        return;
+      }
+      res.json(session);
+    } catch (error) {
+      console.error("Error fetching study session:", error);
+      res.status(500).json({ error: "Failed to fetch study session" });
+    }
+  });
+
+  app.get("/api/study-sessions/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const session = await storage.getStudySession(id);
       if (!session) {
         res.status(404).json({ error: "Study session not found" });
         return;
@@ -73,11 +123,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/study-sessions/:id", async (req, res) => {
+  app.patch("/api/study-sessions/:id", async (req, res) => {
     try {
       const { id } = req.params;
       const updateData = insertStudySessionSchema.partial().parse(req.body);
       const session = await storage.updateStudySession(id, updateData);
+      if (!session) {
+        res.status(404).json({ error: "Study session not found" });
+        return;
+      }
       res.json(session);
     } catch (error) {
       if (error instanceof z.ZodError) {

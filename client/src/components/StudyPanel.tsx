@@ -9,6 +9,8 @@ import { mockAnswer, mockSummarize } from "@/lib/mockAI";
 import { ChatTurn, ChatThread } from "@shared/schema";
 import ChatTurnComponent from "./ChatTurn";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { notesApi } from "@/lib/api";
 
 interface StudyPanelProps {
   isOpen: boolean;
@@ -16,10 +18,18 @@ interface StudyPanelProps {
 }
 
 export default function StudyPanel({ isOpen, onClose }: StudyPanelProps) {
-  const { selection, threads, updateThread, addNote } = useAppStore();
+  const { selection, threads, updateThread } = useAppStore();
   const [newQuestion, setNewQuestion] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const createNoteMutation = useMutation({
+    mutationFn: notesApi.create,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notes'] });
+    },
+  });
 
   // Find current thread for this selection
   const currentThread = selection ? Object.values(threads).find(thread => 
@@ -70,23 +80,29 @@ export default function StudyPanel({ isOpen, onClose }: StudyPanelProps) {
     }, 800);
   };
 
-  const handleConvertToNote = () => {
+  const handleConvertToNote = async () => {
     if (!currentThread) return;
 
     const summary = mockSummarize(currentThread);
-    const note = {
-      id: `note-${Date.now()}`,
+    const noteData = {
       title: summary.title,
       ref: currentThread.ref,
       body: summary.body,
-      createdAt: Date.now(),
     };
 
-    addNote(note);
-    toast({
-      title: "Saved as note",
-      description: `Created note: ${summary.title}`,
-    });
+    try {
+      await createNoteMutation.mutateAsync(noteData);
+      toast({
+        title: "Saved as note",
+        description: `Created note: ${summary.title}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save note",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleClearChat = () => {

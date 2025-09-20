@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { ChatThread, Note, Selection } from '@shared/schema';
+import { ChatThread, Selection } from '@shared/schema';
 
 interface AppState {
   // Navigation state
@@ -11,9 +11,8 @@ interface AppState {
   selection: Selection | null;
   studyPanelOpen: boolean;
   
-  // Chat threads and notes
+  // In-memory chat threads (will be persisted to database on save)
   threads: Record<string, ChatThread>;
-  notes: Note[];
   
   // Actions
   setCurrentBook: (book: string) => void;
@@ -22,8 +21,6 @@ interface AppState {
   setStudyPanelOpen: (open: boolean) => void;
   addThread: (thread: ChatThread) => void;
   updateThread: (threadId: string, thread: ChatThread) => void;
-  addNote: (note: Note) => void;
-  removeNote: (noteId: string) => void;
   clearSelection: () => void;
 }
 
@@ -36,7 +33,6 @@ export const useAppStore = create<AppState>()(
       selection: null,
       studyPanelOpen: false,
       threads: {},
-      notes: [],
       
       // Actions
       setCurrentBook: (book) => set({ currentBook: book }),
@@ -52,12 +48,6 @@ export const useAppStore = create<AppState>()(
       updateThread: (threadId, thread) => set((state) => ({
         threads: { ...state.threads, [threadId]: thread }
       })),
-      addNote: (note) => set((state) => ({
-        notes: [...state.notes, note]
-      })),
-      removeNote: (noteId) => set((state) => ({
-        notes: state.notes.filter(n => n.id !== noteId)
-      })),
       clearSelection: () => set({ 
         selection: null, 
         studyPanelOpen: false 
@@ -66,7 +56,6 @@ export const useAppStore = create<AppState>()(
     {
       name: 'bible-study-storage',
       partialize: (state) => ({ 
-        notes: state.notes,
         currentBook: state.currentBook,
         currentChapter: state.currentChapter 
       }),
