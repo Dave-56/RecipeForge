@@ -9,7 +9,7 @@ interface BookGridProps {
 
 export default function BookGrid({ books, onBookSelect }: BookGridProps) {
   return (
-    <div className="grid grid-cols-2 gap-1 max-h-96 overflow-y-auto">
+    <div className="grid grid-cols-2 gap-1 h-full overflow-y-auto">
       {books.map((book) => (
         <button
           key={book.name}
