@@ -16,10 +16,10 @@ export default function ChatTurnExample() {
   };
 
   return (
-    <div className="max-w-lg border rounded-lg">
-      <ChatTurn turn={assistantTurn} />
+    <div className="max-w-lg border rounded-lg bg-card">
+      <ChatTurn turn={assistantTurn} verseRef="3:3-4" />
       <ChatTurn turn={userTurn} />
-      <ChatTurn turn={assistantTurn} isStreaming={true} />
+      <ChatTurn turn={assistantTurn} verseRef="3:3-4" isStreaming={true} />
     </div>
   );
 }

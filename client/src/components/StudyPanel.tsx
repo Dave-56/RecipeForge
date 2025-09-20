@@ -155,16 +155,28 @@ export default function StudyPanel({ isOpen, onClose }: StudyPanelProps) {
       <CardContent className="flex-1 flex flex-col p-0">
         <div className="flex-1 overflow-y-auto">
           {visibleTurns.map((turn) => (
-            <ChatTurnComponent key={turn.id} turn={turn} />
+            <ChatTurnComponent 
+              key={turn.id} 
+              turn={turn} 
+              verseRef={`${selection.chapter}:${selection.start}${selection.start !== selection.end ? `-${selection.end}` : ''}`}
+            />
           ))}
           {isLoading && (
-            <div className="flex gap-3 p-4">
-              <div className="flex h-8 w-8 shrink-0 select-none items-center justify-center rounded-md bg-muted">
-                <div className="h-4 w-4 animate-pulse bg-muted-foreground rounded" />
-              </div>
-              <div className="flex flex-col space-y-2 max-w-sm">
-                <div className="rounded-lg px-3 py-2 text-sm bg-muted">
-                  <div className="h-4 bg-muted-foreground/30 rounded animate-pulse" />
+            <div className="p-4 border-b border-border/40">
+              <div className="flex items-start gap-3">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-medium bg-muted text-muted-foreground">
+                  S
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-sm font-medium text-foreground">Study</span>
+                    <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                      @{selection.chapter}:{selection.start}{selection.start !== selection.end ? `-${selection.end}` : ''}
+                    </span>
+                  </div>
+                  <div className="text-sm text-foreground leading-relaxed">
+                    <div className="h-4 bg-muted-foreground/30 rounded animate-pulse" />
+                  </div>
                 </div>
               </div>
             </div>
