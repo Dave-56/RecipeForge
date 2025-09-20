@@ -52,13 +52,12 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
     setStudyPanelOpen(false);
   };
 
-  // For now, we'll use the mock data. In a real app, this would load the actual chapter
+  // For the demo, only John 3 has full content. Other chapters show a coming soon message.
   const chapterData = bookName.toLowerCase() === 'john' && chapter === 3 ? johnChapter3 : {
     book: book.name,
     chapter: chapter,
     verses: [
-      { n: 1, text: `This is ${book.name} chapter ${chapter}, verse 1. (Mock data - only John 3 is fully implemented)` },
-      { n: 2, text: `This is ${book.name} chapter ${chapter}, verse 2. (Mock data - only John 3 is fully implemented)` },
+      { n: 1, text: `${book.name} ${chapter} content is coming soon. For now, you can explore the full study experience with John chapter 3.` },
     ]
   };
 
