@@ -20,8 +20,7 @@
 ### ⚙️ Settings Page
 - [ ] **User Settings Implementation**
   - Create `/settings` route and page component
-  - User preferences (theme, AI model selection, etc.)
-  - Account management (view profile, change password)
+  - Account management (view profile)
   - AI response length/style preferences
   - Update TopBar settings button to navigate to settings page
 
@@ -74,7 +73,6 @@
 - [ ] **Improve Navigation**
   - Add breadcrumbs for better orientation
   - Implement back/forward navigation in study mode
-  - Add keyboard shortcuts for power users
 
 ### Responsive Design
 - [ ] **Mobile Optimization**
