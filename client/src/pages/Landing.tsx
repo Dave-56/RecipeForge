@@ -7,6 +7,10 @@ export default function Landing() {
     window.location.href = "/api/auth/google";
   };
 
+  const handleLearnMore = () => {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
@@ -44,6 +48,7 @@ export default function Landing() {
                 variant="outline" 
                 size="lg" 
                 className="text-lg px-8 py-3"
+                onClick={handleLearnMore}
                 data-testid="button-learn-more"
               >
                 Learn More
@@ -54,7 +59,7 @@ export default function Landing() {
       </div>
 
       {/* Features Section */}
-      <div className="container mx-auto px-6 py-20">
+      <div id="features" className="container mx-auto px-6 py-20">
         <div className="text-center mb-16">
           <h2 className="text-3xl font-bold text-foreground mb-4">
             Everything you need for deeper Bible study
