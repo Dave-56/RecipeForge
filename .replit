@@ -19,6 +19,10 @@ localPort = 33171
 externalPort = 3001
 
 [[ports]]
+localPort = 34331
+externalPort = 3003
+
+[[ports]]
 localPort = 39303
 externalPort = 3002
 
@@ -51,4 +55,4 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_database:1.0.0", "javascript_log_in_with_replit:1.0.0"]
+integrations = ["javascript_database:1.0.0", "javascript_log_in_with_replit:1.0.0", "firebase_barebones_javascript:1.0.0"]
