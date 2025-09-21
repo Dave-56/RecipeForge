@@ -29,68 +29,83 @@ export default function Settings() {
       </header>
 
       {/* Main Content */}
-      <div className="container max-w-2xl mx-auto p-6 space-y-6">
+      <div className="container max-w-2xl mx-auto p-6 space-y-8">
         
         {/* Profile Section */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <User className="h-5 w-5 text-primary" />
-              <CardTitle>Profile</CardTitle>
+        <Card className="hover-elevate transition-all duration-200">
+          <CardHeader className="pb-6">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+                <User className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">Profile</CardTitle>
+                <CardDescription className="mt-1">
+                  Your profile information from Google
+                </CardDescription>
+              </div>
             </div>
-            <CardDescription>
-              Your profile information from Google
-            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16">
+          <CardContent>
+            <div className="flex items-center gap-6">
+              <Avatar className="h-20 w-20 ring-4 ring-primary/10">
                 <AvatarImage src={user?.profileImageUrl || ""} alt={user?.firstName || "User"} />
-                <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
+                <AvatarFallback className="text-xl font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
                   {user?.firstName?.[0] || user?.email?.[0] || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <div className="space-y-1">
-                <p className="font-medium text-lg">
+              <div className="space-y-2">
+                <h3 className="font-semibold text-xl text-foreground">
                   {user?.firstName && user?.lastName 
                     ? `${user.firstName} ${user.lastName}`
                     : user?.firstName || 'User'
                   }
-                </p>
-                <p className="text-muted-foreground">{user?.email}</p>
+                </h3>
+                <p className="text-muted-foreground text-base">{user?.email}</p>
+                <div className="flex items-center gap-2 mt-3">
+                  <div className="w-2 h-2 rounded-full bg-green-500 dark:bg-green-400"></div>
+                  <span className="text-sm text-muted-foreground">Connected via Google</span>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* AI Response Preferences */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Bot className="h-5 w-5 text-primary" />
-              <CardTitle>AI Response Preferences</CardTitle>
+        <Card className="hover-elevate transition-all duration-200">
+          <CardHeader className="pb-6">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+                <Bot className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">AI Response Preferences</CardTitle>
+                <CardDescription className="mt-1">
+                  Customize how the AI study assistant responds to your questions
+                </CardDescription>
+              </div>
             </div>
-            <CardDescription>
-              Customize how the AI study assistant responds to your questions
-            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-8">
             
             {/* Response Length */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Response Length</label>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
+                <label className="text-sm font-semibold text-foreground">Response Length</label>
+              </div>
               <Select value={aiResponseLength} onValueChange={setAiResponseLength}>
-                <SelectTrigger data-testid="select-response-length">
+                <SelectTrigger className="h-12 bg-muted/30" data-testid="select-response-length">
                   <SelectValue placeholder="Select response length" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="concise">
+                  <SelectItem value="concise" className="p-4">
                     <div className="space-y-1">
                       <div className="font-medium">Concise</div>
                       <div className="text-xs text-muted-foreground">Brief, focused explanations</div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="detailed">
+                  <SelectItem value="detailed" className="p-4">
                     <div className="space-y-1">
                       <div className="font-medium">Detailed</div>
                       <div className="text-xs text-muted-foreground">Comprehensive, thorough responses</div>
@@ -101,26 +116,29 @@ export default function Settings() {
             </div>
 
             {/* Response Style */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Response Style</label>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary"></div>
+                <label className="text-sm font-semibold text-foreground">Response Style</label>
+              </div>
               <Select value={aiResponseStyle} onValueChange={setAiResponseStyle}>
-                <SelectTrigger data-testid="select-response-style">
+                <SelectTrigger className="h-12 bg-muted/30" data-testid="select-response-style">
                   <SelectValue placeholder="Select response style" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="explanatory">
+                  <SelectItem value="explanatory" className="p-4">
                     <div className="space-y-1">
                       <div className="font-medium">Explanatory</div>
                       <div className="text-xs text-muted-foreground">Clear teaching and context</div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="devotional">
+                  <SelectItem value="devotional" className="p-4">
                     <div className="space-y-1">
                       <div className="font-medium">Devotional</div>
                       <div className="text-xs text-muted-foreground">Personal reflection and application</div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="academic">
+                  <SelectItem value="academic" className="p-4">
                     <div className="space-y-1">
                       <div className="font-medium">Academic</div>
                       <div className="text-xs text-muted-foreground">Scholarly analysis and commentary</div>
@@ -134,23 +152,43 @@ export default function Settings() {
         </Card>
 
         {/* Account Management */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Account</CardTitle>
-            <CardDescription>
-              Manage your account settings
-            </CardDescription>
+        <Card className="hover-elevate transition-all duration-200 border-destructive/20">
+          <CardHeader className="pb-6">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-10 h-10 rounded-full bg-destructive/10">
+                <LogOut className="h-5 w-5 text-destructive" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">Account</CardTitle>
+                <CardDescription className="mt-1">
+                  Manage your account settings
+                </CardDescription>
+              </div>
+            </div>
           </CardHeader>
           <CardContent>
-            <Button
-              variant="destructive"
-              onClick={handleLogout}
-              data-testid="button-logout-settings"
-              className="w-full sm:w-auto"
-            >
-              <LogOut className="h-4 w-4 mr-2" />
-              Sign Out
-            </Button>
+            <div className="p-4 rounded-lg bg-destructive/5 border border-destructive/20">
+              <div className="flex items-start gap-3">
+                <div className="flex items-center justify-center w-8 h-8 rounded-full bg-destructive/10">
+                  <LogOut className="h-4 w-4 text-destructive" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-medium text-destructive mb-1">Sign Out</h4>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    This will end your current session and return you to the login page.
+                  </p>
+                  <Button
+                    variant="destructive"
+                    size="default"
+                    onClick={handleLogout}
+                    data-testid="button-logout-settings"
+                  >
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Sign Out
+                  </Button>
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
