@@ -2,36 +2,49 @@
 import { OAuth2Client } from 'google-auth-library';
 import type { Express } from 'express';
 import session from 'express-session';
-import connectPg from 'connect-pg-simple';
 import { storage } from './storage';
+import crypto from 'crypto';
 
 if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
   console.warn("Google OAuth credentials not found. Authentication will not work.");
 }
 
+// Get the current domain for redirect URI
+const getCurrentDomain = () => {
+  if (process.env.REPLIT_DOMAINS) {
+    return `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`;
+  }
+  return 'http://localhost:5000';
+};
+
+const getRedirectUri = () => {
+  return `${getCurrentDomain()}/api/auth/google/callback`;
+};
+
 const googleClient = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  process.env.GOOGLE_REDIRECT_URI || 'http://localhost:5000/api/auth/google/callback'
+  getRedirectUri()
 );
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
+  const sessionSecret = process.env.SESSION_SECRET || 'dev-secret-change-in-production';
+  
+  // Enforce SESSION_SECRET in production
+  if (process.env.NODE_ENV === 'production' && 
+      (!process.env.SESSION_SECRET || sessionSecret === 'dev-secret-change-in-production')) {
+    throw new Error('SESSION_SECRET must be set in production');
+  }
+  
   return session({
-    secret: process.env.SESSION_SECRET!,
-    store: sessionStore,
+    secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
       maxAge: sessionTtl,
     },
   });
@@ -57,6 +70,7 @@ async function upsertUserFromGoogle(userData: GoogleUserData) {
 }
 
 export function setupGoogleAuth(app: Express) {
+  app.set('trust proxy', 1);
   app.use(getSession());
 
   // Generate Google OAuth URL
@@ -66,10 +80,16 @@ export function setupGoogleAuth(app: Express) {
       'https://www.googleapis.com/auth/userinfo.profile'
     ];
 
+    // Generate state for CSRF protection
+    const state = crypto.randomBytes(32).toString('hex');
+    (req.session as any).oauthState = state;
+
     const url = googleClient.generateAuthUrl({
       access_type: 'offline',
       scope: scopes,
-      prompt: 'consent'
+      prompt: 'consent',
+      state: state,
+      redirect_uri: getRedirectUri()
     });
 
     res.redirect(url);
@@ -77,40 +97,77 @@ export function setupGoogleAuth(app: Express) {
 
   // Handle Google OAuth callback
   app.get('/api/auth/google/callback', async (req, res) => {
-    const { code } = req.query;
+    const { code, state } = req.query;
 
     if (!code) {
       return res.status(400).json({ error: 'Authorization code not provided' });
     }
 
-    try {
-      const { tokens } = await googleClient.getToken(code as string);
-      googleClient.setCredentials(tokens);
+    // Verify state parameter for CSRF protection
+    const sessionState = (req.session as any).oauthState;
+    if (!state || state !== sessionState) {
+      return res.status(400).json({ error: 'Invalid state parameter' });
+    }
 
-      // Get user info from Google
-      const userInfoResponse = await fetch(
-        `https://www.googleapis.com/oauth2/v2/userinfo?access_token=${tokens.access_token}`
-      );
-      
-      if (!userInfoResponse.ok) {
-        throw new Error('Failed to fetch user info from Google');
+    // Clear the state from session
+    delete (req.session as any).oauthState;
+
+    try {
+      const { tokens } = await googleClient.getToken({
+        code: code as string,
+        redirect_uri: getRedirectUri()
+      });
+
+      // Verify the ID token
+      if (!tokens.id_token) {
+        throw new Error('No ID token received');
       }
 
-      const userData: GoogleUserData = await userInfoResponse.json();
+      const ticket = await googleClient.verifyIdToken({
+        idToken: tokens.id_token,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      });
+
+      const payload = ticket.getPayload();
+      if (!payload) {
+        throw new Error('Invalid ID token payload');
+      }
+
+      // Check if email is verified
+      if (!payload.email_verified) {
+        throw new Error('Email not verified by Google');
+      }
+
+      const userData: GoogleUserData = {
+        id: payload.sub,
+        email: payload.email!,
+        name: payload.name!,
+        picture: payload.picture!,
+        given_name: payload.given_name!,
+        family_name: payload.family_name!,
+      };
       
       // Store user in database
       await upsertUserFromGoogle(userData);
 
-      // Store user info in session
-      (req.session as any).user = {
-        id: userData.id,
-        email: userData.email,
-        firstName: userData.given_name,
-        lastName: userData.family_name,
-        profileImageUrl: userData.picture,
-      };
+      // Regenerate session to prevent fixation attacks
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error('Session regeneration error:', err);
+          return res.status(500).json({ error: 'Authentication failed' });
+        }
 
-      res.redirect('/');
+        // Store user info in new session
+        (req.session as any).user = {
+          id: userData.id,
+          email: userData.email,
+          firstName: userData.given_name,
+          lastName: userData.family_name,
+          profileImageUrl: userData.picture,
+        };
+
+        res.redirect('/');
+      });
     } catch (error) {
       console.error('Google OAuth error:', error);
       res.status(500).json({ error: 'Authentication failed' });

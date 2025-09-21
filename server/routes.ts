@@ -10,7 +10,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupGoogleAuth(app);
 
   // Notes API
-  app.get("/api/notes", async (req, res) => {
+  app.get("/api/notes", isAuthenticated, async (req, res) => {
     try {
       const notes = await storage.getNotes();
       res.json(notes);
@@ -20,7 +20,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/notes/:id", async (req, res) => {
+  app.get("/api/notes/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const note = await storage.getNote(id);
@@ -35,7 +35,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/notes", async (req, res) => {
+  app.post("/api/notes", isAuthenticated, async (req, res) => {
     try {
       const noteData = insertNoteSchema.parse(req.body);
       const note = await storage.createNote(noteData);
@@ -50,7 +50,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/notes/:id", async (req, res) => {
+  app.patch("/api/notes/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const updateData = insertNoteSchema.partial().parse(req.body);
@@ -70,7 +70,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/notes/:id", async (req, res) => {
+  app.delete("/api/notes/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       await storage.deleteNote(id);
@@ -82,7 +82,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Study Sessions API
-  app.get("/api/study-sessions/by-ref/:ref", async (req, res) => {
+  app.get("/api/study-sessions/by-ref/:ref", isAuthenticated, async (req, res) => {
     try {
       const { ref } = req.params;
       const session = await storage.getStudySessionByRef(ref);
@@ -97,7 +97,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/study-sessions/:id", async (req, res) => {
+  app.get("/api/study-sessions/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const session = await storage.getStudySession(id);
@@ -112,7 +112,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/study-sessions", async (req, res) => {
+  app.post("/api/study-sessions", isAuthenticated, async (req, res) => {
     try {
       const sessionData = insertStudySessionSchema.parse(req.body);
       const session = await storage.createStudySession(sessionData);
@@ -127,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/study-sessions/:id", async (req, res) => {
+  app.patch("/api/study-sessions/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const updateData = insertStudySessionSchema.partial().parse(req.body);
