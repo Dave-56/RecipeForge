@@ -148,6 +148,7 @@ export function setupGoogleAuth(app: Express) {
       
       // Store user in database and get the database user
       const user = await upsertUserFromGoogle(userData);
+      console.log('✅ User upserted successfully:', { id: user.id, email: user.email });
 
       // Regenerate session to prevent fixation attacks
       req.session.regenerate((err) => {
@@ -164,7 +165,8 @@ export function setupGoogleAuth(app: Express) {
           lastName: user.lastName,
           profileImageUrl: user.profileImageUrl,
         };
-
+        
+        console.log('✅ Session user stored:', { id: user.id, email: user.email });
         res.redirect('/');
       });
     } catch (error) {
@@ -188,14 +190,19 @@ export function setupGoogleAuth(app: Express) {
     const sessionUser = (req.session as any).user;
     
     if (!sessionUser) {
+      console.log('❌ No session user found');
       return res.status(401).json({ message: 'Not authenticated' });
     }
+
+    console.log('🔍 Looking up user from session:', { id: sessionUser.id, email: sessionUser.email });
 
     try {
       const user = await storage.getUser(sessionUser.id);
       if (!user) {
+        console.log('❌ User not found in database for ID:', sessionUser.id);
         return res.status(401).json({ message: 'User not found' });
       }
+      console.log('✅ User found successfully:', { id: user.id, email: user.email });
       res.json(user);
     } catch (error) {
       console.error('Error fetching user:', error);
