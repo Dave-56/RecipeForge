@@ -21,6 +21,7 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
   const [chapterData, setChapterData] = useState<Chapter | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   const book = books.find(b => b.name.toLowerCase() === bookName.toLowerCase());
   const chapter = parseInt(chapterNumber);
@@ -35,6 +36,11 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
   // Load chapter data from Bible API
   useEffect(() => {
     if (!book) return;
+    
+    // Skip fetch for invalid chapter ranges
+    if (chapter < 1 || chapter > book.chapters) {
+      return;
+    }
 
     const abortController = new AbortController();
     let isCurrent = true;
@@ -66,7 +72,7 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
       isCurrent = false;
       abortController.abort();
     };
-  }, [book, chapter]);
+  }, [book, chapter, retryNonce]);
 
   if (!book || isNaN(chapter) || chapter < 1 || chapter > book.chapters) {
     return (
@@ -81,25 +87,10 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
     );
   }
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold mb-2">Loading {book.name} {chapter}...</h1>
-          <p className="text-muted-foreground">Fetching scripture content</p>
-        </div>
-      </div>
-    );
-  }
 
   const handleRetry = () => {
-    if (book) {
-      setError(null);
-      setIsLoading(true);
-      // Trigger the useEffect to retry loading
-      setCurrentChapter(chapter + 1);
-      setTimeout(() => setCurrentChapter(chapter), 0);
-    }
+    setError(null);
+    setRetryNonce(n => n + 1);
   };
 
   if (error || (!chapterData && !isLoading)) {
@@ -169,14 +160,14 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
         )}>
           {chapterData ? (
             <ScriptureViewer chapter={chapterData} />
-          ) : (
+          ) : isLoading ? (
             <div className="h-full flex items-center justify-center">
               <div className="text-center">
-                <h3 className="text-lg font-semibold mb-2">Loading Scripture...</h3>
-                <p className="text-muted-foreground">Please wait while we fetch the chapter content</p>
+                <h3 className="text-lg font-semibold mb-2">Loading {book.name} {chapter}...</h3>
+                <p className="text-muted-foreground">Fetching scripture content</p>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
         
         {/* Study Panel */}
