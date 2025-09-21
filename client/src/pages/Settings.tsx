@@ -15,14 +15,17 @@ export default function Settings() {
     window.location.href = '/api/auth/logout';
   };
 
+  // Safe back navigation - default to home if no study context
+  const backHref = currentBook && currentChapter ? `/study/${currentBook}/${currentChapter}` : '/';
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="flex items-center gap-4 p-4 border-b">
-        <Link href={`/study/${currentBook}/${currentChapter}`}>
+        <Link href={backHref}>
           <Button variant="ghost" size="sm" data-testid="button-back-home">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Study
+            {currentBook && currentChapter ? 'Back to Study' : 'Back to Home'}
           </Button>
         </Link>
         <h1 className="text-lg font-semibold">Settings</h1>
