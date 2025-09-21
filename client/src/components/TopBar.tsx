@@ -27,7 +27,7 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
   };
 
   const handleLogout = () => {
-    window.location.href = '/api/logout';
+    window.location.href = '/api/auth/logout';
   };
 
   return (
