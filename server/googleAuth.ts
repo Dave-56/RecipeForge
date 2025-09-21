@@ -60,7 +60,7 @@ interface GoogleUserData {
 }
 
 async function upsertUserFromGoogle(userData: GoogleUserData) {
-  await storage.upsertUser({
+  return await storage.upsertUser({
     email: userData.email,
     firstName: userData.given_name,
     lastName: userData.family_name,
@@ -146,8 +146,8 @@ export function setupGoogleAuth(app: Express) {
         family_name: payload.family_name!,
       };
       
-      // Store user in database
-      await upsertUserFromGoogle(userData);
+      // Store user in database and get the database user
+      const user = await upsertUserFromGoogle(userData);
 
       // Regenerate session to prevent fixation attacks
       req.session.regenerate((err) => {
@@ -156,13 +156,13 @@ export function setupGoogleAuth(app: Express) {
           return res.status(500).json({ error: 'Authentication failed' });
         }
 
-        // Store user info in new session
+        // Store database user info in new session
         (req.session as any).user = {
-          id: userData.id,
-          email: userData.email,
-          firstName: userData.given_name,
-          lastName: userData.family_name,
-          profileImageUrl: userData.picture,
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
         };
 
         res.redirect('/');
