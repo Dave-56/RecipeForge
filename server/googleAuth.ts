@@ -61,7 +61,6 @@ interface GoogleUserData {
 
 async function upsertUserFromGoogle(userData: GoogleUserData) {
   await storage.upsertUser({
-    id: userData.id,
     email: userData.email,
     firstName: userData.given_name,
     lastName: userData.family_name,
