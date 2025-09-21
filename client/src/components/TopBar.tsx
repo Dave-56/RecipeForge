@@ -5,13 +5,15 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Book, Settings, LogOut, User, ChevronDown } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { books } from "@/lib/fixtures";
+import { useLocation } from "wouter";
 
 interface TopBarProps {
   onNotesClick?: () => void;
 }
 
 export default function TopBar({ onNotesClick }: TopBarProps) {
-  const { currentBook, currentChapter, setCurrentBook, setCurrentChapter } = useAppStore();
+  const { currentBook, currentChapter, setCurrentBook, setCurrentChapter, clearSelection } = useAppStore();
+  const [, setLocation] = useLocation();
 
   const selectedBook = books.find(book => book.name === currentBook);
   const chapters = selectedBook ? Array.from({ length: selectedBook.chapters }, (_, i) => i + 1) : [];
@@ -39,7 +41,11 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
         </div>
         
         <div className="flex items-center gap-3">
-          <Select value={currentBook} onValueChange={setCurrentBook}>
+          <Select value={currentBook} onValueChange={(book) => {
+            clearSelection(); // Clear selection when changing books
+            setCurrentBook(book);
+            setLocation(`/book/${book}`); // Navigate to book chapters page
+          }}>
             <SelectTrigger className="w-36 h-9" data-testid="select-book">
               <SelectValue placeholder="Select Book" />
             </SelectTrigger>
@@ -52,7 +58,12 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
             </SelectContent>
           </Select>
           
-          <Select value={currentChapter.toString()} onValueChange={(value) => setCurrentChapter(parseInt(value))}>
+          <Select value={currentChapter.toString()} onValueChange={(value) => {
+            const newChapter = parseInt(value);
+            clearSelection(); // Clear selection when changing chapters
+            setCurrentChapter(newChapter);
+            setLocation(`/study/${currentBook}/${newChapter}`); // Navigate to study page for new chapter
+          }}>
             <SelectTrigger className="w-24 h-9" data-testid="select-chapter">
               <SelectValue placeholder="Ch" />
             </SelectTrigger>

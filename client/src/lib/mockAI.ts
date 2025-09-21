@@ -1,12 +1,34 @@
 import { ChatThread, Note } from "@shared/schema";
 
-// Mock AI responses for different verses and questions
-const explanations = [
-  "This passage reveals God's heart for humanity through the conversation between Jesus and Nicodemus. The concept of being 'born again' speaks to a spiritual transformation that goes beyond physical birth. Jesus emphasizes that entering God's kingdom requires a spiritual rebirth through the Holy Spirit.",
-  "In this dialogue, Jesus uses the metaphor of birth to explain salvation. Just as physical birth brings us into the physical world, spiritual birth through faith in Christ brings us into God's kingdom. This is not something we can accomplish through our own efforts.",
-  "The famous verse 'For God so loved the world' encapsulates the entire gospel message. God's love is universal, sacrificial, and redemptive. Through Christ's sacrifice, eternal life is offered freely to all who believe.",
-  "Jesus distinguishes between earthly wisdom and heavenly truth. While Nicodemus, a learned teacher, struggles to understand spiritual concepts, Jesus reveals that divine understanding comes through faith and the work of the Holy Spirit.",
-];
+// Mock AI responses for different verses
+const verseExplanations: Record<string, string[]> = {
+  // John 3 - Born Again conversation
+  'John 3:16': [
+    "The famous verse 'For God so loved the world' encapsulates the entire gospel message. God's love is universal, sacrificial, and redemptive. Through Christ's sacrifice, eternal life is offered freely to all who believe."
+  ],
+  'John 3': [
+    "This passage reveals God's heart for humanity through the conversation between Jesus and Nicodemus. The concept of being 'born again' speaks to a spiritual transformation that goes beyond physical birth.",
+    "In this dialogue, Jesus uses the metaphor of birth to explain salvation. Just as physical birth brings us into the physical world, spiritual birth through faith in Christ brings us into God's kingdom.",
+    "Jesus distinguishes between earthly wisdom and heavenly truth. While Nicodemus, a learned teacher, struggles to understand spiritual concepts, Jesus reveals that divine understanding comes through faith and the work of the Holy Spirit."
+  ],
+  
+  // Deuteronomy 28 - Blessings and Curses
+  'Deuteronomy 28:13': [
+    "This powerful verse speaks of God's promise to make His people 'the head and not the tail' - a metaphor for leadership, success, and blessing. It emphasizes that obedience to God's commands leads to being elevated above circumstances rather than being dragged down by them."
+  ],
+  'Deuteronomy 28': [
+    "This chapter outlines the covenant blessings for obedience and consequences for disobedience. It shows God's desire to bless His people abundantly when they walk in His ways.",
+    "The imagery of being 'the head and not the tail' represents divine favor, leadership, and prosperity that comes from following God's commandments faithfully.",
+    "These verses demonstrate the principle of sowing and reaping - our choices have consequences, and God rewards faithfulness with blessing and provision."
+  ],
+  
+  // Default explanations for other verses
+  'default': [
+    "This passage contains profound spiritual truths that speak to the human condition and our relationship with God. The wisdom found here has guided believers for generations.",
+    "These words reveal important principles about faith, obedience, and God's character. They offer both comfort and challenge to those who study them carefully.",
+    "This scripture demonstrates God's heart for His people and provides practical guidance for living according to His will."
+  ]
+};
 
 const followUpResponses = [
   "That's an excellent question. The concept of spiritual rebirth has puzzled many throughout history. What Jesus is describing is a fundamental change in our relationship with God - moving from spiritual death to spiritual life.",
@@ -16,7 +38,22 @@ const followUpResponses = [
 ];
 
 export function mockExplain(ref: string, text: string): string[] {
-  const explanation = explanations[Math.floor(Math.random() * explanations.length)];
+  // Try to find specific verse explanation first
+  let possibleExplanations = verseExplanations[ref];
+  
+  // If no specific verse, try book + chapter
+  if (!possibleExplanations) {
+    const bookChapter = ref.split(':')[0]; // e.g., "John 3" from "John 3:16"
+    possibleExplanations = verseExplanations[bookChapter];
+  }
+  
+  // Fall back to default explanations
+  if (!possibleExplanations) {
+    possibleExplanations = verseExplanations['default'];
+  }
+  
+  const explanation = possibleExplanations[Math.floor(Math.random() * possibleExplanations.length)];
+  
   // Split into chunks for streaming effect
   const words = explanation.split(' ');
   const chunks: string[] = [];
