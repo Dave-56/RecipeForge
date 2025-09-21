@@ -1,9 +1,13 @@
-import { notes, studySessions, type Note, type InsertNote, type StudySession, type InsertStudySession } from "@shared/schema";
+import { notes, studySessions, users, type Note, type InsertNote, type StudySession, type InsertStudySession, type User, type UpsertUser } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
 // Storage interface for Bible study app
 export interface IStorage {
+  // User operations (required for Replit Auth)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
   // Notes
   getNotes(): Promise<Note[]>;
   getNote(id: string): Promise<Note | undefined>;
@@ -19,6 +23,27 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // User operations (required for Replit Auth)
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
   // Notes
   async getNotes(): Promise<Note[]> {
     return await db.select().from(notes).orderBy(desc(notes.createdAt));

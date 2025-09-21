@@ -6,6 +6,8 @@ import { Book, Settings, LogOut, User, ChevronDown } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { books } from "@/lib/fixtures";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import type { User as UserType } from "@shared/schema";
 
 interface TopBarProps {
   onNotesClick?: () => void;
@@ -14,6 +16,7 @@ interface TopBarProps {
 export default function TopBar({ onNotesClick }: TopBarProps) {
   const { currentBook, currentChapter, setCurrentBook, setCurrentChapter, clearSelection } = useAppStore();
   const [, setLocation] = useLocation();
+  const { user, isAuthenticated } = useAuth();
 
   const selectedBook = books.find(book => book.name === currentBook);
   const chapters = selectedBook ? Array.from({ length: selectedBook.chapters }, (_, i) => i + 1) : [];
@@ -24,8 +27,7 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
   };
 
   const handleLogout = () => {
-    // TODO: Implement logout functionality
-    console.log('Logout clicked');
+    window.location.href = '/api/logout';
   };
 
   return (
@@ -97,12 +99,14 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
               data-testid="button-user-menu"
             >
               <Avatar className="h-6 w-6">
-                <AvatarImage src="" alt="User" />
+                <AvatarImage src={user?.profileImageUrl || ""} alt={user?.firstName || "User"} />
                 <AvatarFallback className="text-xs font-semibold bg-primary/10 text-primary">
-                  U
+                  {user?.firstName?.[0] || user?.email?.[0] || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <span className="hidden sm:inline text-sm font-medium">User</span>
+              <span className="hidden sm:inline text-sm font-medium">
+                {user?.firstName || user?.email?.split('@')[0] || 'User'}
+              </span>
               <ChevronDown className="h-3 w-3 opacity-50" />
             </Button>
           </DropdownMenuTrigger>
