@@ -151,7 +151,9 @@ export class BibleService {
         // Cache the result (with basic bounds - keep last 50 chapters)
         if (this.cache.size >= 50) {
           const firstKey = this.cache.keys().next().value;
-          this.cache.delete(firstKey);
+          if (firstKey) {
+            this.cache.delete(firstKey);
+          }
         }
         this.cache.set(cacheKey, chapterData);
         

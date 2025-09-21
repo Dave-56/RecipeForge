@@ -167,7 +167,16 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
           "transition-all duration-300",
           studyPanelOpen ? "w-1/2" : "w-full"
         )}>
-          <ScriptureViewer chapter={chapterData} />
+          {chapterData ? (
+            <ScriptureViewer chapter={chapterData} />
+          ) : (
+            <div className="h-full flex items-center justify-center">
+              <div className="text-center">
+                <h3 className="text-lg font-semibold mb-2">Loading Scripture...</h3>
+                <p className="text-muted-foreground">Please wait while we fetch the chapter content</p>
+              </div>
+            </div>
+          )}
         </div>
         
         {/* Study Panel */}
