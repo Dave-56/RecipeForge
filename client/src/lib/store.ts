@@ -11,6 +11,10 @@ interface AppState {
   selection: Selection | null;
   studyPanelOpen: boolean;
   
+  // AI preferences
+  aiResponseLength: 'concise' | 'detailed';
+  aiResponseStyle: 'explanatory' | 'devotional' | 'academic';
+  
   // In-memory chat threads (will be persisted to database on save)
   threads: Record<string, ChatThread>;
   
@@ -19,6 +23,8 @@ interface AppState {
   setCurrentChapter: (chapter: number) => void;
   setSelection: (selection: Selection | null) => void;
   setStudyPanelOpen: (open: boolean) => void;
+  setAiResponseLength: (length: 'concise' | 'detailed') => void;
+  setAiResponseStyle: (style: 'explanatory' | 'devotional' | 'academic') => void;
   addThread: (thread: ChatThread) => void;
   updateThread: (threadId: string, thread: ChatThread) => void;
   clearSelection: () => void;
@@ -32,6 +38,8 @@ export const useAppStore = create<AppState>()(
       currentChapter: 3,
       selection: null,
       studyPanelOpen: false,
+      aiResponseLength: 'detailed',
+      aiResponseStyle: 'explanatory',
       threads: {},
       
       // Actions
@@ -42,6 +50,8 @@ export const useAppStore = create<AppState>()(
         studyPanelOpen: selection !== null 
       }),
       setStudyPanelOpen: (open) => set({ studyPanelOpen: open }),
+      setAiResponseLength: (length) => set({ aiResponseLength: length }),
+      setAiResponseStyle: (style) => set({ aiResponseStyle: style }),
       addThread: (thread) => set((state) => ({
         threads: { ...state.threads, [thread.id]: thread }
       })),
@@ -57,7 +67,9 @@ export const useAppStore = create<AppState>()(
       name: 'bible-study-storage',
       partialize: (state) => ({ 
         currentBook: state.currentBook,
-        currentChapter: state.currentChapter 
+        currentChapter: state.currentChapter,
+        aiResponseLength: state.aiResponseLength,
+        aiResponseStyle: state.aiResponseStyle
       }),
     }
   )

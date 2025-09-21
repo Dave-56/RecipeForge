@@ -9,6 +9,7 @@ import BookHome from "@/pages/BookHome";
 import BookChapters from "@/pages/BookChapters";
 import Study from "@/pages/Study";
 import Notes from "@/pages/Notes";
+import Settings from "@/pages/Settings";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
 
@@ -29,6 +30,7 @@ function Router() {
             {params => <Study bookName={params.bookName} chapterNumber={params.chapter} />}
           </Route>
           <Route path="/notes" component={Notes} />
+          <Route path="/settings" component={Settings} />
         </>
       )}
       <Route component={NotFound} />

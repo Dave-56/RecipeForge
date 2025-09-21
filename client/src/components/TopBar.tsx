@@ -22,8 +22,7 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
   const chapters = selectedBook ? Array.from({ length: selectedBook.chapters }, (_, i) => i + 1) : [];
 
   const handleSettings = () => {
-    // TODO: Implement settings functionality
-    console.log('Settings clicked');
+    setLocation('/settings');
   };
 
   const handleLogout = () => {
