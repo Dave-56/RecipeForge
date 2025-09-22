@@ -21,15 +21,14 @@ export default function ChatTurn({ turn, isStreaming, verseRef }: ChatTurnProps)
     )}>
       <div className={cn(
         "flex items-start gap-3",
-        isUser ? "flex-row-reverse" : ""
+        isUser ? "justify-end" : ""
       )}>
-        {/* Simple initial instead of icon */}
-        <div className={cn(
-          "flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-medium",
-          isUser ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-        )}>
-          {isUser ? "Y" : "S"}
-        </div>
+        {/* Icon only for non-user (Study) messages */}
+        {!isUser && (
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-medium bg-muted text-muted-foreground">
+            S
+          </div>
+        )}
         
         <div className={cn(
           "flex-1 min-w-0"
@@ -38,13 +37,26 @@ export default function ChatTurn({ turn, isStreaming, verseRef }: ChatTurnProps)
             "flex items-center gap-2 mb-1",
             isUser ? "justify-end" : ""
           )}>
-            <span className="text-sm font-medium text-foreground">
-              {isUser ? "You" : "Study"}
-            </span>
-            {verseRef && !isUser && (
-              <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                @{verseRef}
-              </span>
+            {isUser ? (
+              <>
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-medium bg-primary/10 text-primary">
+                  Y
+                </div>
+                <span className="text-sm font-medium text-foreground">
+                  You
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-sm font-medium text-foreground">
+                  Study
+                </span>
+                {verseRef && (
+                  <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                    @{verseRef}
+                  </span>
+                )}
+              </>
             )}
           </div>
           
