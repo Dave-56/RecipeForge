@@ -18,7 +18,7 @@ export default function ChatTurn({ turn, isStreaming, verseRef }: ChatTurnProps)
     <div className="p-4 border-b border-border/40 last:border-b-0">
       <div className={cn(
         "flex items-start gap-3",
-        isUser ? "flex-row-reverse justify-start" : ""
+        isUser ? "flex-row-reverse" : ""
       )}>
         {/* Simple initial instead of icon */}
         <div className={cn(
@@ -29,12 +29,11 @@ export default function ChatTurn({ turn, isStreaming, verseRef }: ChatTurnProps)
         </div>
         
         <div className={cn(
-          "flex-1 min-w-0",
-          isUser ? "text-right" : ""
+          "flex-1 min-w-0"
         )}>
           <div className={cn(
             "flex items-center gap-2 mb-1",
-            isUser ? "justify-end flex-row-reverse" : ""
+            isUser ? "justify-end" : ""
           )}>
             <span className="text-sm font-medium text-foreground">
               {isUser ? "You" : "Study"}
