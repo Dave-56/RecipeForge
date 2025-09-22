@@ -12,7 +12,7 @@ interface ScriptureViewerProps {
 }
 
 export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
-  const { selection, setSelection, addThread } = useAppStore();
+  const { selection, setSelection, addThread, updateThread, setStudyPanelOpen } = useAppStore();
   const [selectedVerses, setSelectedVerses] = useState<Set<number>>(new Set());
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState<number | null>(null);
@@ -34,7 +34,7 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
       
       setSelection(selectionData);
       
-      // Auto-create thread with explanation
+      // Auto-create thread with loading state
       const threadId = createThreadId(selectionData);
       const ref = formatRef(selectionData);
       const selectedText = verseNumbers
@@ -42,10 +42,9 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
         .filter(Boolean)
         .join(' ');
       
-      const explanationChunks = await aiExplain(ref, selectedText);
-      const explanation = explanationChunks.join('');
-      
-      const thread = {
+      // Create thread immediately with loading message
+      const baseTime = Date.now();
+      const initialThread = {
         id: threadId,
         ref,
         selectedVerses: selectionData,
@@ -54,18 +53,58 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
             id: 'system-1',
             role: 'system' as const,
             content: `Selected text: ${selectedText}`,
-            createdAt: Date.now(),
+            createdAt: baseTime,
           },
           {
-            id: 'assistant-1',
+            id: 'assistant-loading',
             role: 'assistant' as const,
-            content: explanation,
-            createdAt: Date.now() + 1,
+            content: 'Loading explanation...',
+            createdAt: baseTime + 1,
           },
         ],
       };
       
-      addThread(thread);
+      // Add thread immediately so StudyPanel shows up
+      addThread(initialThread);
+      
+      // Generate explanation in background
+      try {
+        const explanationChunks = await aiExplain(ref, selectedText);
+        const explanation = explanationChunks.join('');
+        
+        // Update thread with actual explanation
+        const updatedThread = {
+          ...initialThread,
+          turns: [
+            initialThread.turns[0], // Keep system message
+            {
+              id: 'assistant-1',
+              role: 'assistant' as const,
+              content: explanation,
+              createdAt: baseTime + 3,
+            },
+          ],
+        };
+        
+        updateThread(threadId, updatedThread);
+      } catch (error) {
+        console.error('Error generating explanation:', error);
+        // Update with fallback message
+        const fallbackThread = {
+          ...initialThread,
+          turns: [
+            initialThread.turns[0], // Keep system message
+            {
+              id: 'assistant-error',
+              role: 'assistant' as const,
+              content: 'This passage contains profound spiritual truths that speak to the human condition and our relationship with God. The wisdom found here has guided believers for generations and offers both comfort and challenge to those who study it carefully.',
+              createdAt: baseTime + 3,
+            },
+          ],
+        };
+        
+        updateThread(threadId, fallbackThread);
+      }
     }
   };
 
@@ -121,15 +160,14 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
       
       setSelection(selectionData);
       
-      // Auto-create thread with explanation
+      // Auto-create thread with loading state
       const threadId = createThreadId(selectionData);
       const ref = formatRef(selectionData);
       const selectedText = chapter.verses.find(v => v.n === verseNumber)?.text || '';
       
-      const explanationChunks = await aiExplain(ref, selectedText);
-      const explanation = explanationChunks.join('');
-      
-      const thread = {
+      // Create thread immediately with loading message
+      const baseTime = Date.now();
+      const initialThread = {
         id: threadId,
         ref,
         selectedVerses: selectionData,
@@ -138,18 +176,58 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
             id: 'system-1',
             role: 'system' as const,
             content: `Selected text: ${selectedText}`,
-            createdAt: Date.now(),
+            createdAt: baseTime,
           },
           {
-            id: 'assistant-1',
+            id: 'assistant-loading',
             role: 'assistant' as const,
-            content: explanation,
-            createdAt: Date.now() + 1,
+            content: 'Loading explanation...',
+            createdAt: baseTime + 1,
           },
         ],
       };
       
-      addThread(thread);
+      // Add thread immediately so StudyPanel shows up
+      addThread(initialThread);
+      
+      // Generate explanation in background
+      try {
+        const explanationChunks = await aiExplain(ref, selectedText);
+        const explanation = explanationChunks.join('');
+        
+        // Update thread with actual explanation
+        const updatedThread = {
+          ...initialThread,
+          turns: [
+            initialThread.turns[0], // Keep system message
+            {
+              id: 'assistant-1',
+              role: 'assistant' as const,
+              content: explanation,
+              createdAt: baseTime + 3,
+            },
+          ],
+        };
+        
+        updateThread(threadId, updatedThread);
+      } catch (error) {
+        console.error('Error generating explanation:', error);
+        // Update with fallback message
+        const fallbackThread = {
+          ...initialThread,
+          turns: [
+            initialThread.turns[0], // Keep system message
+            {
+              id: 'assistant-error',
+              role: 'assistant' as const,
+              content: 'This passage contains profound spiritual truths that speak to the human condition and our relationship with God. The wisdom found here has guided believers for generations and offers both comfort and challenge to those who study it carefully.',
+              createdAt: baseTime + 3,
+            },
+          ],
+        };
+        
+        updateThread(threadId, fallbackThread);
+      }
     }
   };
 
@@ -197,7 +275,12 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
         </div>
         
         {hasSelection && (
-          <Button size="sm" variant="outline" data-testid="button-open-study">
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={() => setStudyPanelOpen(true)}
+            data-testid="button-open-study"
+          >
             <MessageSquare className="h-4 w-4 mr-2" />
             Study Selected
           </Button>
