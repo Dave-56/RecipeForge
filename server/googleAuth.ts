@@ -4,10 +4,27 @@ import type { Express } from 'express';
 import session from 'express-session';
 import { storage } from './storage';
 import crypto from 'crypto';
+import type { User } from '@shared/schema';
 
-if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+// Check for development auth bypass
+const isDevBypass = process.env.NODE_ENV === 'development' && process.env.AUTH_BYPASS === 'true';
+
+if (isDevBypass) {
+  console.warn("🔓 AUTH BYPASS ACTIVE - Development mode only! Authentication is disabled.");
+} else if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
   console.warn("Google OAuth credentials not found. Authentication will not work.");
 }
+
+// Mock user for development bypass
+const mockUser: User = {
+  id: 'dev-user-123',
+  email: 'test@example.com',
+  firstName: 'Test',
+  lastName: 'User',
+  profileImageUrl: 'https://ui-avatars.com/api/?name=Test+User&background=0ea5e9&color=fff',
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};
 
 // Get the current domain for redirect URI
 const getCurrentDomain = () => {
@@ -72,6 +89,30 @@ export function setupGoogleAuth(app: Express) {
   app.set('trust proxy', 1);
   app.use(getSession());
 
+  // Development auth bypass routes
+  if (isDevBypass) {
+    // Bypass routes - always return mock user and redirect appropriately
+    app.get('/api/auth/google', (req, res) => {
+      res.redirect('/');
+    });
+
+    app.get('/api/auth/google/callback', (req, res) => {
+      res.redirect('/');
+    });
+
+    app.get('/api/auth/logout', (req, res) => {
+      res.redirect('/');
+    });
+
+    app.get('/api/auth/user', (req, res) => {
+      res.json(mockUser);
+    });
+
+    return; // Skip real OAuth setup
+  }
+
+  // Real Google OAuth implementation (only when not bypassing)
+  
   // Generate Google OAuth URL
   app.get('/api/auth/google', (req, res) => {
     const scopes = [
@@ -206,6 +247,12 @@ export function setupGoogleAuth(app: Express) {
 
 // Middleware to check if user is authenticated
 export function isAuthenticated(req: any, res: any, next: any) {
+  // In development bypass mode, always allow access
+  if (isDevBypass) {
+    return next();
+  }
+
+  // Normal authentication check
   if ((req.session as any).user) {
     return next();
   }
