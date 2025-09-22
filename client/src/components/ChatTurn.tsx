@@ -15,7 +15,10 @@ export default function ChatTurn({ turn, isStreaming, verseRef }: ChatTurnProps)
   const isUser = turn.role === 'user';
 
   return (
-    <div className="p-4 border-b border-border/40 last:border-b-0">
+    <div className={cn(
+      "p-4 border-b border-border/40 last:border-b-0",
+      isUser ? "bg-muted/30" : ""
+    )}>
       <div className={cn(
         "flex items-start gap-3",
         isUser ? "flex-row-reverse" : ""
