@@ -64,26 +64,30 @@ Please respond with just the explanation text, no additional formatting.`;
  */
 export async function llmAnswer(question: string, context: string): Promise<string> {
   try {
-    const prompt = `You are a biblical scholar answering a question about scripture. 
+    const prompt = `You are having a thoughtful conversation about how the Bible applies to life. A user is studying this passage and has a question or insight they want to explore.
 
 Scripture Reference: ${context}
-User Question: ${question}
+User's Question/Thought: ${question}
 
-Please provide a thoughtful, biblically grounded answer that:
-- Directly addresses the question
-- References relevant biblical concepts
-- Is conversational but scholarly
-- Is 2-3 sentences long
-- Maintains a respectful, reverent tone
+Respond as a conversation partner who:
+- First acknowledges what they're asking or thinking about
+- Engages genuinely with their perspective and curiosity  
+- Uses the biblical passage as your foundation for exploring their question
+- Draws connections between the scripture and their context/insight
+- Is conversational and exploratory rather than just instructional
+- Stays grounded in biblical truth while being open to thoughtful application
+- Encourages further dialogue and exploration
 
-Please respond with just the answer, no additional formatting.`;
+Be thorough enough to properly address their question - don't artificially limit your response length. Think of this as a meaningful Bible study conversation, not a brief Q&A.
+
+Please respond with just your conversational response, no additional formatting.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
         {
           role: "system",
-          content: "You are a knowledgeable biblical scholar who provides thoughtful, accurate answers to questions about scripture."
+          content: "You are a thoughtful conversation partner helping someone explore how biblical wisdom applies to their life and questions. You engage genuinely with their thoughts while staying grounded in scripture."
         },
         {
           role: "user",
