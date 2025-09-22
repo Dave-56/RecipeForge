@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Book, Settings, LogOut, User, ChevronDown } from "lucide-react";
+import { Book, Settings, LogOut, User, ChevronDown, FileText } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { books } from "@/lib/fixtures";
 import { useLocation } from "wouter";
@@ -38,6 +38,12 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
     // Clear any selections and navigate to home
     clearSelection();
     setLocation('/');
+  };
+
+  const handleNotesClick = () => {
+    // Clear any selections and navigate to notes
+    clearSelection();
+    setLocation('/notes');
   };
 
   return (
@@ -102,6 +108,16 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
       </div>
 
       <div className="flex items-center gap-2">
+        <Button 
+          variant="ghost" 
+          size="icon"
+          onClick={handleNotesClick}
+          data-testid="button-notes"
+          className="h-9 w-9"
+        >
+          <FileText className="h-4 w-4" />
+        </Button>
+
         <Button 
           variant="ghost" 
           size="icon"
