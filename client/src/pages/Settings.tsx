@@ -81,7 +81,7 @@ export default function Settings() {
             <div className="space-y-3">
               <label className="text-sm font-medium text-foreground">Response Length</label>
               <Select value={aiResponseLength} onValueChange={setAiResponseLength}>
-                <SelectTrigger className="max-w-xs" data-testid="select-response-length">
+                <SelectTrigger className="w-48 text-left" data-testid="select-response-length">
                   <SelectValue placeholder="Select response length" />
                 </SelectTrigger>
                 <SelectContent>
@@ -105,7 +105,7 @@ export default function Settings() {
             <div className="space-y-3">
               <label className="text-sm font-medium text-foreground">Response Style</label>
               <Select value={aiResponseStyle} onValueChange={setAiResponseStyle}>
-                <SelectTrigger className="max-w-xs" data-testid="select-response-style">
+                <SelectTrigger className="w-48 text-left" data-testid="select-response-style">
                   <SelectValue placeholder="Select response style" />
                 </SelectTrigger>
                 <SelectContent>
