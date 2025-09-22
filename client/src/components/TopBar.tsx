@@ -34,6 +34,12 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
     window.location.href = '/api/auth/logout';
   };
 
+  const handleHomeClick = () => {
+    // Clear any selections and navigate to home
+    clearSelection();
+    setLocation('/');
+  };
+
   return (
     <header className="flex items-center justify-between px-6 py-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex items-center gap-6">
@@ -43,7 +49,13 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
           </div>
           <h1 className="text-xl font-bold tracking-tight">Scriptus</h1>
           <div className="hidden sm:block w-px h-6 bg-border" />
-          <span className="hidden sm:inline text-sm text-muted-foreground font-medium">AI Study Platform</span>
+          <button 
+            onClick={handleHomeClick}
+            className="hidden sm:inline text-sm text-muted-foreground font-medium hover:text-foreground transition-colors cursor-pointer"
+            data-testid="button-home"
+          >
+            AI Study Platform
+          </button>
           {isTestMode && (
             <div className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded-md border border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800">
               TEST MODE
