@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { ChatThread } from "../shared/schema";
 
-// Using gpt-4o, the latest available OpenAI model
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 /**
@@ -25,7 +25,7 @@ Please provide an explanation that:
 Please respond with just the explanation text, no additional formatting.`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         {
           role: "system",
@@ -79,7 +79,7 @@ Please provide a thoughtful, biblically grounded answer that:
 Please respond with just the answer, no additional formatting.`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         {
           role: "system",
@@ -128,7 +128,7 @@ Respond in JSON format:
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         {
           role: "system",
