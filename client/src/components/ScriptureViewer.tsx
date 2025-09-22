@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Chapter, Selection } from "@shared/schema";
 import { useAppStore } from "@/lib/store";
 import { formatRef, createThreadId } from "@/lib/ref";
-import { mockExplain } from "@/lib/mockAI";
+import { aiExplain } from "@/lib/aiAPI";
 import Verse from "./Verse";
 import { Button } from "@/components/ui/button";
 import { MessageSquare } from "lucide-react";
@@ -18,7 +18,7 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
   const [dragStart, setDragStart] = useState<number | null>(null);
   const [dragPreview, setDragPreview] = useState<Set<number>>(new Set());
 
-  const finalizeSelection = (finalPreview: Set<number>) => {
+  const finalizeSelection = async (finalPreview: Set<number>) => {
     if (finalPreview.size > 0) {
       // Finalize selection
       setSelectedVerses(new Set(finalPreview));
@@ -42,7 +42,8 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
         .filter(Boolean)
         .join(' ');
       
-      const explanation = mockExplain(ref, selectedText).join('');
+      const explanationChunks = await aiExplain(ref, selectedText);
+      const explanation = explanationChunks.join('');
       
       const thread = {
         id: threadId,
@@ -105,7 +106,7 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
     setDragPreview(new Set());
   };
 
-  const handleVerseClick = (verseNumber: number) => {
+  const handleVerseClick = async (verseNumber: number) => {
     // Single click selection (only if not dragging)
     if (!isDragging) {
       const newSelection = new Set([verseNumber]);
@@ -125,7 +126,8 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
       const ref = formatRef(selectionData);
       const selectedText = chapter.verses.find(v => v.n === verseNumber)?.text || '';
       
-      const explanation = mockExplain(ref, selectedText).join('');
+      const explanationChunks = await aiExplain(ref, selectedText);
+      const explanation = explanationChunks.join('');
       
       const thread = {
         id: threadId,

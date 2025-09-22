@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { X, NotebookPen, Trash2, Send } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { formatRef, createThreadId } from "@/lib/ref";
-import { mockAnswer, mockSummarize } from "@/lib/mockAI";
+import { aiAnswer, aiSummarize } from "@/lib/aiAPI";
 import { ChatTurn, ChatThread } from "@shared/schema";
 import ChatTurnComponent from "./ChatTurn";
 import { useToast } from "@/hooks/use-toast";
@@ -60,9 +60,9 @@ export default function StudyPanel({ isOpen, onClose }: StudyPanelProps) {
     updateThread(currentThread.id, updatedThread);
     setNewQuestion("");
 
-    // Simulate AI response with delay
-    setTimeout(() => {
-      const assistantResponse = mockAnswer(newQuestion, formatRef(selection));
+    // Generate AI response
+    try {
+      const assistantResponse = await aiAnswer(newQuestion, formatRef(selection));
       const assistantTurn: ChatTurn = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
@@ -76,27 +76,45 @@ export default function StudyPanel({ isOpen, onClose }: StudyPanelProps) {
       };
       
       updateThread(currentThread.id, finalThread);
+    } catch (error) {
+      console.error('Error getting AI response:', error);
+      // Fallback response on error
+      const assistantTurn: ChatTurn = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: 'I apologize, but I\'m having trouble generating a response right now. Please try again.',
+        createdAt: Date.now(),
+      };
+
+      const finalThread: ChatThread = {
+        ...updatedThread,
+        turns: [...updatedThread.turns, assistantTurn],
+      };
+      
+      updateThread(currentThread.id, finalThread);
+    } finally {
       setIsLoading(false);
-    }, 800);
+    }
   };
 
   const handleConvertToNote = async () => {
     if (!currentThread) return;
 
-    const summary = mockSummarize(currentThread);
-    const noteData = {
-      title: summary.title,
-      ref: currentThread.ref,
-      body: summary.body,
-    };
-
     try {
+      const summary = await aiSummarize(currentThread);
+      const noteData = {
+        title: summary.title,
+        ref: currentThread.ref,
+        body: summary.body,
+      };
+
       await createNoteMutation.mutateAsync(noteData);
       toast({
         title: "Saved as note",
         description: `Created note: ${summary.title}`,
       });
     } catch (error) {
+      console.error('Error creating note:', error);
       toast({
         title: "Error",
         description: "Failed to save note",

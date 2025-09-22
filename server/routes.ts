@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertNoteSchema, insertStudySessionSchema } from "@shared/schema";
+import { insertNoteSchema, insertStudySessionSchema, chatThreadSchema } from "@shared/schema";
 import { z } from "zod";
 import { setupGoogleAuth, isAuthenticated } from "./googleAuth";
+import { llmExplain, llmAnswer, llmSummarize } from "./llmService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
@@ -144,6 +145,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error("Error updating study session:", error);
         res.status(500).json({ error: "Failed to update study session" });
       }
+    }
+  });
+
+  // AI/LLM API routes
+  app.post("/api/ai/explain", isAuthenticated, async (req, res) => {
+    try {
+      const { ref, text } = z.object({
+        ref: z.string(),
+        text: z.string()
+      }).parse(req.body);
+      
+      const explanation = await llmExplain(ref, text);
+      res.json({ explanation });
+    } catch (error) {
+      console.error("Error in AI explain:", error);
+      res.status(500).json({ error: "Failed to generate explanation" });
+    }
+  });
+
+  app.post("/api/ai/answer", isAuthenticated, async (req, res) => {
+    try {
+      const { question, context } = z.object({
+        question: z.string(),
+        context: z.string()
+      }).parse(req.body);
+      
+      const answer = await llmAnswer(question, context);
+      res.json({ answer });
+    } catch (error) {
+      console.error("Error in AI answer:", error);
+      res.status(500).json({ error: "Failed to generate answer" });
+    }
+  });
+
+  app.post("/api/ai/summarize", isAuthenticated, async (req, res) => {
+    try {
+      const thread = chatThreadSchema.parse(req.body);
+      const summary = await llmSummarize(thread);
+      res.json(summary);
+    } catch (error) {
+      console.error("Error in AI summarize:", error);
+      res.status(500).json({ error: "Failed to generate summary" });
     }
   });
 

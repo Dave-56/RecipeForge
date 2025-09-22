@@ -1,8 +1,8 @@
 import OpenAI from "openai";
-import { ChatThread, Note } from "@shared/schema";
+import { ChatThread } from "../shared/schema";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: import.meta.env.VITE_OPENAI_API_KEY });
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 /**
  * LLM-powered verse explanation function
@@ -161,25 +161,3 @@ Respond in JSON format:
     };
   }
 }
-
-/**
- * Configuration to switch between mock and LLM modes
- * Set to true to use LLM, false to use mock
- */
-export const USE_LLM = false; // Toggle this to switch modes
-
-// Re-export functions based on configuration
-export const aiExplain = USE_LLM ? llmExplain : async (ref: string, text: string) => {
-  const { mockExplain } = await import('./mockAI');
-  return mockExplain(ref, text);
-};
-
-export const aiAnswer = USE_LLM ? llmAnswer : async (question: string, context: string) => {
-  const { mockAnswer } = await import('./mockAI');
-  return mockAnswer(question, context);
-};
-
-export const aiSummarize = USE_LLM ? llmSummarize : async (thread: ChatThread) => {
-  const { mockSummarize } = await import('./mockAI');
-  return mockSummarize(thread);
-};
