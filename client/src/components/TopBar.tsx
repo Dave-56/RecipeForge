@@ -110,20 +110,18 @@ export default function TopBar({ onNotesClick }: TopBarProps) {
       <div className="flex items-center gap-2">
         <Button 
           variant="ghost" 
-          size="sm"
           onClick={handleNotesClick}
           data-testid="button-notes"
-          className="h-9 px-3"
+          className="h-9 px-3 text-sm font-medium"
         >
           Notes
         </Button>
 
         <Button 
           variant="ghost" 
-          size="sm"
           onClick={handleSettings}
           data-testid="button-settings"
-          className="h-9 px-3"
+          className="h-9 px-3 text-sm font-medium"
         >
           Settings
         </Button>
