@@ -46,10 +46,10 @@ export default function Verse({ verse, isSelected, isPreview = false, onMouseDow
       aria-pressed={isSelected}
       data-testid={`verse-${verse.n}`}
     >
-      <span className="text-xs text-muted-foreground font-medium mr-2 select-none">
+      <span className="text-sm text-muted-foreground font-medium mr-2 select-none">
         {verse.n}
       </span>
-      <span className="font-serif text-base leading-relaxed">
+      <span className="font-serif text-lg leading-relaxed">
         {verse.text}
       </span>
     </button>

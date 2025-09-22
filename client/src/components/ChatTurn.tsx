@@ -37,7 +37,7 @@ export default function ChatTurn({ turn, isStreaming, verseRef }: ChatTurnProps)
             )}
           </div>
           
-          <div className="text-sm text-foreground leading-relaxed">
+          <div className="text-base text-foreground leading-relaxed">
             {turn.content}
             {isStreaming && !isUser && (
               <span className="inline-block w-1 h-4 bg-muted-foreground ml-1 animate-pulse" />
