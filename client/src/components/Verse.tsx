@@ -32,26 +32,33 @@ export default function Verse({ verse, isSelected, isPreview = false, onMouseDow
   };
 
   return (
-    <button
-      className={cn(
-        "group inline-block text-left p-2 rounded-md transition-colors hover-elevate",
-        "focus:outline-none focus:ring-2 focus:ring-primary/20",
-        isSelected && "bg-primary/10 border border-primary/20",
-        isPreview && !isSelected && "bg-primary/5 border border-primary/10"
-      )}
-      onMouseDown={handleMouseDown}
-      onMouseEnter={handleMouseEnter}
-      onMouseUp={handleMouseUp}
-      onClick={handleClick}
-      aria-pressed={isSelected}
-      data-testid={`verse-${verse.n}`}
-    >
-      <span className="text-sm text-muted-foreground font-medium mr-2 select-none">
-        {verse.n}
-      </span>
-      <span className="font-serif text-lg leading-relaxed">
-        {verse.text}
-      </span>
-    </button>
+    <div className="relative group">
+      <button
+        className={cn(
+          "w-full text-left px-12 py-4 transition-all duration-200 hover-elevate",
+          "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2",
+          "relative block",
+          isSelected && "bg-primary/8 border-l-4 border-primary/40",
+          isPreview && !isSelected && "bg-primary/4 border-l-4 border-primary/20"
+        )}
+        onMouseDown={handleMouseDown}
+        onMouseEnter={handleMouseEnter}
+        onMouseUp={handleMouseUp}
+        onClick={handleClick}
+        aria-pressed={isSelected}
+        data-testid={`verse-${verse.n}`}
+      >
+        <span className={cn(
+          "absolute left-4 top-4 text-xs font-medium select-none transition-colors",
+          "text-muted-foreground/60 group-hover:text-muted-foreground/80",
+          isSelected && "text-primary/70"
+        )}>
+          {verse.n}
+        </span>
+        <div className="text-base leading-7 text-foreground/90 font-normal">
+          {verse.text}
+        </div>
+      </button>
+    </div>
   );
 }

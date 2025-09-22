@@ -287,24 +287,26 @@ export default function ScriptureViewer({ chapter }: ScriptureViewerProps) {
         )}
       </div>
       
-      <div className="flex-1 overflow-y-auto p-6" style={{ userSelect: isDragging ? 'none' : 'auto' }}>
-        <div className="max-w-4xl mx-auto space-y-2">
-          {chapter.verses.map((verse) => {
-            const isSelected = selectedVerses.has(verse.n);
-            const isPreview = isDragging && dragPreview.has(verse.n);
-            return (
-              <Verse
-                key={verse.n}
-                verse={verse}
-                isSelected={isSelected}
-                isPreview={isPreview}
-                onMouseDown={handleMouseDown}
-                onMouseEnter={handleMouseEnter}
-                onMouseUp={handleMouseUp}
-                onClick={handleVerseClick}
-              />
-            );
-          })}
+      <div className="flex-1 overflow-y-auto" style={{ userSelect: isDragging ? 'none' : 'auto' }}>
+        <div className="max-w-3xl mx-auto py-8 px-4">
+          <div className="space-y-1">
+            {chapter.verses.map((verse) => {
+              const isSelected = selectedVerses.has(verse.n);
+              const isPreview = isDragging && dragPreview.has(verse.n);
+              return (
+                <Verse
+                  key={verse.n}
+                  verse={verse}
+                  isSelected={isSelected}
+                  isPreview={isPreview}
+                  onMouseDown={handleMouseDown}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseUp={handleMouseUp}
+                  onClick={handleVerseClick}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
