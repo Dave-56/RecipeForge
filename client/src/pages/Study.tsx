@@ -152,10 +152,10 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
         </div>
       </div>
       
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex">
         {/* Scripture Viewer */}
         <div className={cn(
-          "transition-all duration-300",
+          "transition-all duration-300 flex flex-col",
           studyPanelOpen ? "w-1/2" : "w-full"
         )}>
           {chapterData ? (
@@ -172,7 +172,7 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
         
         {/* Study Panel */}
         {studyPanelOpen && (
-          <div className="w-1/2 border-l">
+          <div className="w-1/2 border-l flex flex-col">
             <StudyPanel 
               isOpen={studyPanelOpen} 
               onClose={handleCloseStudy}
