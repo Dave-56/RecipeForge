@@ -152,7 +152,7 @@ export default function Study({ bookName, chapterNumber }: StudyProps) {
         </div>
       </div>
       
-      <div className="flex-1 flex">
+      <div className="flex-1 flex overflow-hidden">
         {/* Scripture Viewer */}
         <div className={cn(
           "transition-all duration-300",
