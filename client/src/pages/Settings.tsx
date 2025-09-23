@@ -19,7 +19,7 @@ export default function Settings() {
   const backHref = currentBook && currentChapter ? `/study/${currentBook}/${currentChapter}` : '/';
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background h-full overflow-y-auto">
       {/* Header */}
       <header className="flex items-center gap-4 p-4 border-b">
         <Link href={backHref}>
