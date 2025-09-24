@@ -11,7 +11,10 @@ export default function VerseExample() {
       <Verse 
         verse={sampleVerse} 
         isSelected={true}
-        onSelect={(verseNum, isShift) => console.log(`Verse ${verseNum} clicked, shift: ${isShift}`)}
+        onMouseDown={(verseNum: number) => console.log(`Mouse down on verse ${verseNum}`)}
+        onMouseEnter={(verseNum: number) => console.log(`Mouse enter verse ${verseNum}`)}
+        onMouseUp={(verseNum: number) => console.log(`Mouse up on verse ${verseNum}`)}
+        onClick={(verseNum: number) => console.log(`Clicked verse ${verseNum}`)}
       />
     </div>
   );
